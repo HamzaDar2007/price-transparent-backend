@@ -1,6 +1,8 @@
 import { Controller, Get, Post, Body, Param, UseGuards, Request, UseInterceptors, UploadedFile, BadRequestException } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { Throttle } from '../common/decorators/throttle.decorator';
+import { ThrottleGuard } from '../common/guards/throttle.guard';
 import { ProductsService } from './products.service';
 import { PriceSearchService } from '../price-search/price-search.service';
 import { AiService } from '../ai/ai.service';
@@ -12,7 +14,7 @@ import { extname } from 'path';
 import * as fs from 'fs';
 
 @Controller('products')
-@UseGuards(AuthGuard('jwt'))
+@UseGuards(AuthGuard('jwt'), ThrottleGuard)
 export class ProductsController {
   constructor(
     private productsService: ProductsService,
@@ -122,6 +124,7 @@ export class ProductsController {
   }
 
   @Post(':id/search-prices')
+  @Throttle(5, 60) // 5 requests per minute
   async searchPrices(@Param('id') id: string) {
     return this.priceSearchService.searchPrices(id);
   }

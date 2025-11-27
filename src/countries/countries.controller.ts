@@ -7,7 +7,6 @@ export class CountriesController {
 
   @Get()
   async findAll() {
-    const countries = await this.countriesService.findAll();
-    return { data: countries };
+    return await this.countriesService.findAll();
   }
 }
